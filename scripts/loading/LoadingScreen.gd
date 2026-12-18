@@ -34,7 +34,7 @@ func _ready() -> void:
 	dt.tween_callback(func() -> void:
 		dots[0] = (int(dots[0]) + 1) % 4
 		txt.text = "Memuat" + ".".repeat(int(dots[0])))
-	UI.panel(self, Color("e6dcff"), BAR_X, BAR_Y, BAR_W, BAR_H, 19, Color("6b4bb8"), 4)
+	var bar_bg := UI.panel(self, Color("e6dcff"), BAR_X, BAR_Y, BAR_W, BAR_H, 19, Color("6b4bb8"), 4)
 	var fill := _make_fill()
 	var star := UI.icon(self, Assets.icon("star"), BAR_X + 4.0, BAR_Y - 12, 62, 62)
 	UI.pulse(star)
@@ -45,7 +45,21 @@ func _ready() -> void:
 	tw.tween_method(func(v: float) -> void:
 		fill.size.x = lerpf(12.0, 592.0, v) * UI.S
 		star.position.x = (BAR_X + 4.0 + lerpf(0.0, 560.0, v)) * UI.S, 0.0, 1.0, 2.2).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(func() -> void: SceneManager.go(_first_scene()))
+	# Setelah bar penuh, tunggu pemain menekan "Mulai". Klik/ketuk ini yang membuat browser
+	# mengizinkan audio (autoplay policy), jadi musik baru dimulai setelahnya.
+	tw.tween_callback(func() -> void: _show_start_button(dt, txt, bar_bg, fill, star, tip))
+
+## Bar selesai -> ganti dengan tombol "Mulai". Pindah halaman hanya terjadi lewat tombol ini.
+func _show_start_button(dots_tween: Tween, txt: Label, bar_bg: Control, fill: Control, star: Control, tip: Control) -> void:
+	dots_tween.kill()
+	txt.text = "Siap bermain?"
+	for n in [bar_bg, fill, star, tip]:
+		n.visible = false
+	var btn := UI.button(self, "Mulai", Color("3ec46d"), 490, 596, 300, 90, 44)
+	UI.pulse(btn)
+	btn.pressed.connect(func() -> void:
+		btn.disabled = true
+		SceneManager.go(_first_scene()))
 
 ## Alur awal: belum punya karakter -> buat karakter; sudah pernah memilih kelas -> langsung menu utama
 ## (kelas bisa diganti lewat tombol "Kelas" di menu); selain itu -> pilih kelas.
