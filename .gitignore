@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+<<<<<<< HEAD
+=======
+
+index.pck
+index.wasm
+>>>>>>> 9346aa56825347a99cf30fa03235dfd13808fbe6
