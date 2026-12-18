@@ -1,0 +1,77 @@
+NASKAH VOICE OVER untuk TTS Maker (https://ttsmaker.com/)
+Bahasa: Indonesia. Pakai SATU suara perempuan yang sama untuk semua. Tempo sedikit lambat.
+Simpan tiap hasil unduhan dengan nama <ID>.mp3, lalu jalankan tools/import_ttsmaker.py.
+
+
+=== Global ===
+G01.mp3 | Yuk, kita mulai petualangannya!
+G02.mp3 | Perhatikan situasinya baik-baik, ya!
+G03.mp3 | Ayo, lakukan tugasmu!
+G04.mp3 | Pilih jawaban yang paling tepat!
+G05.mp3 | Hebat! Kamu berhasil!
+G06.mp3 | Tidak apa-apa, ayo coba lagi!
+G07.mp3 | Ayo, kita lanjutkan!
+G08.mp3 | Wah, pekerjaan yang bagus!
+G09.mp3 | Sekarang, coba perhatikan baik-baik!
+G10.mp3 | Kamu pasti bisa!
+
+=== Mission ===
+M01.mp3 | Amati kejadian ini, lalu pilih tindakan yang tepat!
+M02.mp3 | Ayo, seret benda ke tempat yang sesuai!
+M03.mp3 | Bantu susun benda-benda ini dengan benar!
+M04.mp3 | Lengkapi percakapan ini dengan kata yang tepat!
+M05.mp3 | Sekarang, waktunya menyelesaikan tantangan terakhir!
+
+=== MiniGame ===
+MG01.mp3 | Dengarkan petunjuknya baik-baik, ya!
+MG02.mp3 | Cari benda yang sesuai dengan petunjuk!
+MG03.mp3 | Ayo, cocokkan pasangan yang benar!
+MG04.mp3 | Susun gambar sesuai urutannya!
+MG05.mp3 | Pilih gambar yang menunjukkan tindakan baik!
+MG06.mp3 | Ayo, selesaikan semuanya sebelum lanjut!
+MG07.mp3 | Bagus! Tinggal sedikit lagi!
+
+=== Learning ===
+L01.mp3 | Hari ini, kita akan belajar kata sopan!
+L02.mp3 | Perhatikan contoh penggunaannya, ya!
+L03.mp3 | Kata ini bisa kita gunakan dalam kehidupan sehari-hari.
+L04.mp3 | Yuk, coba ucapkan bersama!
+L05.mp3 | Sekarang, pilih situasi yang tepat untuk menggunakan kata ini!
+WORD_MAAF.mp3 | Kata Maaf digunakan ketika kita melakukan kesalahan atau menyakiti perasaan orang lain.
+WORD_PERMISI.mp3 | Kata Permisi digunakan ketika kita ingin lewat atau mengganggu aktivitas orang lain.
+WORD_TERIMA_KASIH.mp3 | Kata Terima Kasih kita ucapkan ketika menerima bantuan atau kebaikan.
+WORD_TOLONG.mp3 | Kata Tolong digunakan saat kita membutuhkan bantuan orang lain.
+
+=== Level ===
+LEVEL1.mp3 | Selamat datang di Sekolah Ceria! Yuk, belajar menggunakan kata Tolong!
+LEVEL2.mp3 | Sekarang kita berada di Taman Persahabatan! Ayo, belajar mengucapkan Terima Kasih!
+LEVEL3.mp3 | Selamat datang di Rumah Bahagia! Kali ini kita akan belajar menggunakan kata Maaf!
+LEVEL4.mp3 | Wah, kita sudah sampai di Kota Sopan! Yuk, belajar menggunakan kata Permisi!
+
+=== Reward ===
+R01.mp3 | Selamat! Kamu berhasil menyelesaikan misi!
+R02.mp3 | Yeay! Kamu mendapatkan satu bintang!
+R03.mp3 | Luar biasa! Semua misi di level ini selesai!
+R04.mp3 | Terus gunakan kata-kata sopan dalam kehidupan sehari-hari, ya!
+
+=== TAMBAHAN: Misi (langkah baru) ===
+M06.mp3 | Ketuk balon dengan jawaban yang paling tepat!
+M11.mp3 | Gerakkan senter untuk mencari bendanya!
+M12.mp3 | Susun kata-kata ini menjadi kalimat yang benar!
+
+=== TAMBAHAN: Mini Game (Tangkap Kata & Memory) ===
+MG08.mp3 | Geser keranjang untuk menangkap kata yang sopan!
+MG09.mp3 | Awas! Jangan tangkap kata yang kurang sopan!
+MG10.mp3 | Ups, itu kata yang kurang sopan!
+MG11.mp3 | Hebat! Kamu menangkap banyak kata ajaib!
+MG12.mp3 | Buka dua kartu, lalu cari pasangan yang sama!
+MG13.mp3 | Wah, kamu menemukan pasangannya!
+MG14.mp3 | Hmm, belum sama. Ingat-ingat letaknya, ya!
+MG15.mp3 | Hebat! Sekarang kartunya lebih banyak!
+
+=== TAMBAHAN: Ucapan kata (pendek) ===
+SAY_MAAF.mp3 | Maaf!
+SAY_TOLONG.mp3 | Tolong!
+SAY_TERIMA_KASIH.mp3 | Terima kasih!
+SAY_PERMISI.mp3 | Permisi!
+

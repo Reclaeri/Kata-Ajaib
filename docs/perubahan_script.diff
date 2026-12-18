@@ -1,0 +1,540 @@
+diff -ru scratch/orig_scripts/ending/EndingScreen.gd proj/scripts/scripts/ending/EndingScreen.gd
+--- scratch/orig_scripts/ending/EndingScreen.gd	2026-12-09 11:15:04.696612943 +0700
++++ proj/scripts/scripts/ending/EndingScreen.gd	2026-12-09 11:16:33.268514260 +0700
+@@ -38,7 +38,7 @@
+ 		UI.icon(layer, Assets.badge(GameData.LEVELS[i]["badge_icon"]), 470 + i * 85, 545, 80, 80)
+ 	UI.button(layer, "Lanjut", Color("ff9f1c"), 520, 635, 240, 66, 34).pressed.connect(_page2)
+ 	AudioManager.sfx("level_complete")
+-	AudioManager.speak("Selamat! Kamu adalah Pahlawan Kesopanan!")
++	VoiceManager.narrate(["G08"], "Selamat! Kamu adalah Pahlawan Kesopanan!", "Kamu adalah Pahlawan Kesopanan!")
+ 
+ func _page2() -> void:
+ 	UI.clear(layer)
+@@ -53,7 +53,8 @@
+ 	UI.label(layer, "Jadilah anak yang baik, ramah, dan sopan!", 110, 370, 700, 80, 32, Color("e8590c"))
+ 	UI.button(layer, "Main Lagi", Color("3ec46d"), 130, 490, 300, 80, 34).pressed.connect(SceneManager.go.bind("mission_map"))
+ 	UI.button(layer, "Kembali ke Menu Utama", Color("2f9bff"), 460, 490, 340, 80, 28).pressed.connect(SceneManager.go.bind("main_menu"))
+-	AudioManager.speak("Terima kasih sudah belajar bersama Kata Ajaib! Mari selalu menggunakan kata Tolong, Terima Kasih, Maaf, dan Permisi dalam kehidupan sehari-hari. Jadilah anak yang baik, ramah, dan sopan!")
++	# R04 = penutup permainan. Tanpa VO: seluruh pesan penutup dibacakan seperti semula.
++	VoiceManager.narrate(["R04"], "Terima kasih sudah belajar bersama Kata Ajaib! Mari selalu menggunakan kata Tolong, Terima Kasih, Maaf, dan Permisi dalam kehidupan sehari-hari. Jadilah anak yang baik, ramah, dan sopan!")
+ 
+ func _pose_all() -> void:
+ 	UI.effect(self, "kembang_api", 60, 60, 220)
+diff -ru scratch/orig_scripts/learning/LearningDetail.gd proj/scripts/scripts/learning/LearningDetail.gd
+--- scratch/orig_scripts/learning/LearningDetail.gd	2026-12-09 11:15:04.696729912 +0700
++++ proj/scripts/scripts/learning/LearningDetail.gd	2026-12-09 11:16:33.267246861 +0700
+@@ -22,4 +22,5 @@
+ 		UI.icon(b, Assets.icon(feats[i][3]), 100, 30, 140, 140)
+ 		UI.label(b, feats[i][0], 10, 200, 320, 70, 46, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)
+ 		b.pressed.connect(SceneManager.go.bind(feats[i][2]))
+-	AudioManager.speak(w["label"], id)
++	# L01 (pembuka belajar kata) + penjelasan kata. Bila VO belum ada: ucapkan nama kata seperti semula.
++	VoiceManager.narrate_once("learn_hub_" + id, ["L01", VoiceManager.word_voice_id(id)], w["label"], "", id)
+diff -ru scratch/orig_scripts/learning/LearningListen.gd proj/scripts/scripts/learning/LearningListen.gd
+--- scratch/orig_scripts/learning/LearningListen.gd	2026-12-09 11:15:04.696868263 +0700
++++ proj/scripts/scripts/learning/LearningListen.gd	2026-12-09 11:16:33.267556458 +0700
+@@ -26,7 +26,10 @@
+ 	UI.label(self, "\"%s\"" % w["contoh"], 480, 425, 660, 80, 38, Color("3b2a6b"))
+ 	UI.button(self, "Ulangi", Color("2f9bff"), 520, 570, 280, 74, 32).pressed.connect(_play)
+ 	UI.button(self, "Lanjut", Color("ff9f1c"), 830, 570, 280, 74, 32).pressed.connect(SceneManager.go.bind("learning_practice"))
+-	get_tree().create_timer(0.5).timeout.connect(_play)
++	# L02 + L03 lebih dulu, lalu contoh kalimat dibacakan seperti semula (langsung bila VO belum ada).
++	var tw := create_tween()
++	tw.tween_interval(0.5)
++	tw.tween_callback(VoiceManager.play_sequence.bind(["L02", "L03"], _play))
+ 
+ func _play() -> void:
+ 	AudioManager.speak("%s %s Contoh kalimat: %s" % [w["label"], w["arti"], w["contoh"]], wid)
+diff -ru scratch/orig_scripts/learning/LearningPractice.gd proj/scripts/scripts/learning/LearningPractice.gd
+--- scratch/orig_scripts/learning/LearningPractice.gd	2026-12-09 11:15:04.697064950 +0700
++++ proj/scripts/scripts/learning/LearningPractice.gd	2026-12-09 11:16:33.267688971 +0700
+@@ -29,7 +29,8 @@
+ 		b.pressed.connect(_pick.bind(o, b))
+ 		_opts.append(b)
+ 	_fb = UI.label(self, "", 700, 590, 480, 80, 28, Color("c0392b"))
+-	AudioManager.speak("%s %s" % [cb["text"], cb["q"]])
++	var intro := "%s %s" % [cb["text"], cb["q"]]
++	VoiceManager.narrate(["L05"], intro, intro)   # L05 saat latihan dimulai, lalu situasi & pertanyaan
+ 
+ func _pick(o: String, b: Button) -> void:
+ 	if _answered:
+@@ -41,8 +42,11 @@
+ 		UI.jump(_hero)
+ 		_fb.add_theme_color_override("font_color", Color("1e8e3e"))
+ 		_fb.text = "Hebat! Jawabanmu benar!"
+-		get_tree().create_timer(0.6).timeout.connect(func() -> void: AudioManager.speak("Hebat! Jawabanmu benar!"))
+-		if GameManager.complete_learning(wid):
++		var starred := GameManager.complete_learning(wid)
++		var tw := create_tween()
++		tw.tween_interval(0.6)
++		tw.tween_callback(VoiceManager.narrate.bind(["G05", "R02"] if starred else ["G05"], "Hebat! Jawabanmu benar!"))
++		if starred:
+ 			UI.star_pop(self, 640, 360)
+ 		for x in _opts:
+ 			if x != b:
+@@ -55,4 +59,5 @@
+ 		UI.shake(b)
+ 		UI.sad(_hero)
+ 		_fb.text = "Belum tepat. " + String(w["coba"]["hint"])
+-		AudioManager.speak("Belum tepat. " + String(w["coba"]["hint"]))
++		var hint := String(w["coba"]["hint"])
++		VoiceManager.narrate(["G06"], "Belum tepat. " + hint, hint)
+diff -ru scratch/orig_scripts/learning/LearningVideo.gd proj/scripts/scripts/learning/LearningVideo.gd
+--- scratch/orig_scripts/learning/LearningVideo.gd	2026-12-09 11:15:04.697161784 +0700
++++ proj/scripts/scripts/learning/LearningVideo.gd	2026-12-09 11:16:33.267423836 +0700
+@@ -49,6 +49,10 @@
+ 	var first_beat := 1 if video != "" else 0
+ 	_beat_label = UI.label(self, w["story"]["beats"][first_beat], 236, 556, 748, 100, 30, Color("2b59c3"))
+ 	UI.round_button(self, "lanjut", 1030, 556, 100).pressed.connect(SceneManager.go.bind("learning_listen"))
++	# G09: ajak anak memperhatikan sebelum menonton. Tidak mengganggu bila pemain langsung menekan Play.
++	var tw := create_tween()
++	tw.tween_interval(0.5)
++	tw.tween_callback(VoiceManager.narrate.bind(["G09"]))
+ 
+ func _find_video() -> String:
+ 	for ext in ["mp4", "ogv", "webm"]:
+@@ -94,5 +98,8 @@
+ 				if _obj != null:
+ 					_obj.scale = Vector2(1, 1)
+ 		await get_tree().create_timer(3.6).timeout
++		if not is_inside_tree():
++			return
+ 	_running = false
+ 	_play_btn.show()
++	VoiceManager.narrate(["L04"])   # "Yuk, coba ucapkan bersama!" setelah cerita selesai
+diff -ru scratch/orig_scripts/managers/AudioManager.gd proj/scripts/scripts/managers/AudioManager.gd
+--- scratch/orig_scripts/managers/AudioManager.gd	2026-12-09 11:15:04.700334818 +0700
++++ proj/scripts/scripts/managers/AudioManager.gd	2026-12-09 11:15:46.813982923 +0700
+@@ -4,6 +4,8 @@
+ ## Efek:  assets/audio/click.mp3, correct.mp3, wrong.mp3, reward.mp3, level_complete.mp3
+ ## Voice: assets/voice/<kunci>.mp3  (tolong, terima_kasih, maaf, permisi, misi_1_1, ...)
+ ## Bila file voice tidak ada, dipakai Text-to-Speech bahasa Indonesia milik sistem (jika tersedia).
++## Voice Over narator terjadwal (ID G01, M01, LEVEL1, ...) dikelola VoiceManager.gd; keduanya
++## memakai bus "Voice" dan saling menghentikan agar tidak bertumpuk.
+ 
+ var _music: AudioStreamPlayer
+ var _voice: AudioStreamPlayer
+@@ -65,7 +67,7 @@
+ 	var d: Dictionary = SaveManager.data
+ 	_set_bus("Music", float(d["music_volume"]), not bool(d["music_on"]))
+ 	_set_bus("SFX", float(d["sfx_volume"]), not bool(d["sfx_on"]))
+-	_set_bus("Voice", float(d["sfx_volume"]), false)
++	_set_bus("Voice", float(d["voice_volume"]), false)
+ 	if bool(d["music_on"]):
+ 		if _music.stream != null and not _music.playing:
+ 			_music.play()
+@@ -97,6 +99,11 @@
+ 	SaveManager.save_data()
+ 	apply_settings()
+ 
++func set_voice_volume(v: float) -> void:
++	SaveManager.data["voice_volume"] = v
++	SaveManager.save_data()
++	apply_settings()
++
+ # ---------- Pemutaran ----------
+ func play_music(track: String) -> void:
+ 	if track == _music_name and _music.playing:
+@@ -127,7 +134,13 @@
+ 	p.stream = s
+ 	p.play()
+ 
++## Hentikan semua suara narator: VO terjadwal (VoiceManager) dan suara cadangan.
+ func stop_voice() -> void:
++	VoiceManager.interrupt()
++	stop_legacy_voice()
++
++## Hanya menghentikan pemutar voice lama (assets/voice) dan TTS sistem.
++func stop_legacy_voice() -> void:
+ 	_voice.stop()
+ 	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+ 		DisplayServer.tts_stop()
+@@ -135,7 +148,7 @@
+ ## Memutar voice over. Voice sebelumnya selalu dihentikan agar tidak bertumpuk.
+ func speak(text: String, key: String = "") -> void:
+ 	stop_voice()
+-	if float(SaveManager.data["sfx_volume"]) <= 0.0:
++	if float(SaveManager.data["voice_volume"]) <= 0.0:
+ 		return
+ 	if key != "":
+ 		var s := _stream(key)
+@@ -147,7 +160,7 @@
+ 		var voices: PackedStringArray = DisplayServer.tts_get_voices_for_language("id")
+ 		if voices.is_empty():
+ 			return
+-		DisplayServer.tts_speak(text, voices[0], int(float(SaveManager.data["sfx_volume"]) * 100.0), 1.0, 1.15)
++		DisplayServer.tts_speak(text, voices[0], int(float(SaveManager.data["voice_volume"]) * 100.0), 1.0, 1.15)
+ 
+ func stop_all() -> void:
+ 	stop_voice()
+diff -ru scratch/orig_scripts/managers/SaveManager.gd proj/scripts/scripts/managers/SaveManager.gd
+--- scratch/orig_scripts/managers/SaveManager.gd	2026-12-09 11:15:04.700741921 +0700
++++ proj/scripts/scripts/managers/SaveManager.gd	2026-12-09 11:15:46.814205298 +0700
+@@ -18,7 +18,8 @@
+ 		"music_on": true,
+ 		"sfx_on": true,
+ 		"music_volume": 0.6,
+-		"sfx_volume": 0.8
++		"sfx_volume": 0.8,
++		"voice_volume": 0.9    # volume Voice Over narator (terpisah dari musik & efek)
+ 	}
+ 
+ func _ready() -> void:
+diff -ru scratch/orig_scripts/managers/SceneManager.gd proj/scripts/scripts/managers/SceneManager.gd
+--- scratch/orig_scripts/managers/SceneManager.gd	2026-12-09 11:15:04.700839457 +0700
++++ proj/scripts/scripts/managers/SceneManager.gd	2026-12-09 11:15:46.814478739 +0700
+@@ -46,6 +46,7 @@
+ 	var t := create_tween()
+ 	t.tween_property(_fade, "modulate:a", 1.0, 0.18)
+ 	await t.finished
++	VoiceManager.cancel_all()   # hentikan VO & buang callback tertunda sebelum scene diganti
+ 	AudioManager.stop_voice()
+ 	get_tree().change_scene_to_file(SCENES[key])
+ 	AudioManager.play_music("bgm_gameplay" if key in GAMEPLAY else "bgm_menu")
+Only in proj/scripts/scripts/managers: VoiceManager.gd
+diff -ru scratch/orig_scripts/menu/MainMenu.gd proj/scripts/scripts/menu/MainMenu.gd
+--- scratch/orig_scripts/menu/MainMenu.gd	2026-12-09 11:15:04.700956294 +0700
++++ proj/scripts/scripts/menu/MainMenu.gd	2026-12-09 11:16:12.406401647 +0700
+@@ -36,7 +36,9 @@
+ 	var g := UI.round_button(self, "settings", 990, 10, 88)
+ 	g.pressed.connect(SceneManager.go.bind("settings"))
+ 	UI.star_counter(self)
+-	get_tree().create_timer(0.5).timeout.connect(func() -> void: AudioManager.speak("Selamat datang di Kata Ajaib!"))
++	var tw := create_tween()
++	tw.tween_interval(0.5)
++	tw.tween_callback(VoiceManager.narrate_once.bind("menu_welcome", ["G01"], "Selamat datang di Kata Ajaib!"))
+ 
+ func _on_char_input(ev: InputEvent, c: Control, nm: String, cx: float, h: float) -> void:
+ 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+diff -ru scratch/orig_scripts/menu/SettingsMenu.gd proj/scripts/scripts/menu/SettingsMenu.gd
+--- scratch/orig_scripts/menu/SettingsMenu.gd	2026-12-09 11:15:04.701097335 +0700
++++ proj/scripts/scripts/menu/SettingsMenu.gd	2026-12-09 11:16:00.081831882 +0700
+@@ -9,16 +9,20 @@
+ 	UI.icon(self, "res://assets/ui/buttons/musik.png", 1010, 190, 130, 130)
+ 	UI.icon(self, "res://assets/ui/buttons/audio.png", 1010, 350, 130, 130)
+ 	UI.bob(UI.character(self, "dinda", 150, 700, 430))
+-	_toggle_row("Musik", 185, bool(d["music_on"]), AudioManager.set_music_enabled)
+-	_slider_row("Volume Musik", 265, float(d["music_volume"]), AudioManager.set_music_volume)
+-	_toggle_row("Efek Suara", 345, bool(d["sfx_on"]), AudioManager.set_sfx_enabled)
+-	_slider_row("Volume Suara", 425, float(d["sfx_volume"]), _sfx_volume)
++	_toggle_row("Musik", 160, bool(d["music_on"]), AudioManager.set_music_enabled)
++	_slider_row("Volume Musik", 230, float(d["music_volume"]), AudioManager.set_music_volume)
++	_toggle_row("Efek Suara", 300, bool(d["sfx_on"]), AudioManager.set_sfx_enabled)
++	_slider_row("Volume Efek", 370, float(d["sfx_volume"]), _sfx_volume)
++	_slider_row("Volume Narator", 440, float(d["voice_volume"]), _voice_volume)
+ 	UI.button(self, "Kembali", Color("2f9bff"), 350, 560, 260, 76, 34).pressed.connect(SceneManager.go.bind("main_menu"))
+ 	UI.button(self, "Reset Progres", Color("ef4b4b"), 650, 560, 300, 76, 32).pressed.connect(_ask_reset)
+ 
+ func _sfx_volume(v: float) -> void:
+ 	AudioManager.set_sfx_volume(v)
+ 
++func _voice_volume(v: float) -> void:
++	VoiceManager.set_voice_volume(v)
++
+ func _toggle_row(text: String, y: float, on: bool, cb: Callable) -> void:
+ 	UI.label(self, text, 340, y, 300, 70, 34, Color("5b3b17"), HORIZONTAL_ALIGNMENT_LEFT)
+ 	var b := UI.button(self, "", Color.WHITE, 780, y + 3, 150, 64, 30)
+@@ -54,9 +58,16 @@
+ 	s.add_theme_stylebox_override("grabber_area", fill)
+ 	s.add_theme_stylebox_override("grabber_area_highlight", fill)
+ 	s.value_changed.connect(cb)
+-	s.drag_ended.connect(func(_changed: bool) -> void: AudioManager.sfx("click"))
++	s.drag_ended.connect(func(_changed: bool) -> void: _after_slider(text))
+ 	add_child(s)
+ 
++## Setelah slider dilepas: beri contoh suaranya (klik untuk musik/efek, kalimat pendek untuk narator).
++func _after_slider(text: String) -> void:
++	if text == "Volume Narator":
++		VoiceManager.narrate(["G10"], "Kamu pasti bisa!")
++	else:
++		AudioManager.sfx("click")
++
+ func _ask_reset() -> void:
+ 	UI.confirm(self, "Yakin ingin menghapus semua progres?\nBintang dan lencana akan hilang.", "Ya, Reset", "Batal", _do_reset)
+ 
+diff -ru scratch/orig_scripts/minigame/CompleteConversation.gd proj/scripts/scripts/minigame/CompleteConversation.gd
+--- scratch/orig_scripts/minigame/CompleteConversation.gd	2026-12-09 11:15:04.701210195 +0700
++++ proj/scripts/scripts/minigame/CompleteConversation.gd	2026-12-09 11:16:33.268236055 +0700
+@@ -19,12 +19,16 @@
+ 	UI.panel(layer, Color("fff6c9"), 100, 350, 440, 120, 28, Color("ffc933"), 5)
+ 	_bubble2 = UI.label(layer, "%s: \"%s\"" % [String(it["c"]).capitalize(), String(it["l2"]).replace("___", "_____")], 112, 350, 416, 120, 24, Color("3b2a6b"))
+ 	make_choice_buttons(it, 740, 180)
+-	AudioManager.speak("%s berkata, %s. %s menjawab, %s" % [String(it["o"]).capitalize(), it["l1"], String(it["c"]).capitalize(), String(it["l2"]).replace("___", "kata apa")])
++	var line := "%s berkata, %s. %s menjawab, %s" % [String(it["o"]).capitalize(), it["l1"], String(it["c"]).capitalize(), String(it["l2"]).replace("___", "kata apa")]
++	if idx == 0:   # soal pertama: G04 lebih dulu, lalu percakapan dibacakan
++		VoiceManager.narrate(["G04"], line, line)
++	else:
++		AudioManager.speak(line)
+ 
+ func on_correct_choice(it: Dictionary, o: String) -> void:
+ 	_bubble2.text = "%s: \"%s\"" % [String(it["c"]).capitalize(), String(it["l2"]).replace("___", o)]
+ 	UI.jump(_hero)
+-	round_correct("Hebat! " + String(it["l2"]).replace("___", o))
++	round_correct("Hebat! " + String(it["l2"]).replace("___", o), String(it["l2"]).replace("___", o))
+ 
+ func on_wrong_choice(_it: Dictionary) -> void:
+ 	UI.sad(_hero)
+diff -ru scratch/orig_scripts/minigame/ListenChoose.gd proj/scripts/scripts/minigame/ListenChoose.gd
+--- scratch/orig_scripts/minigame/ListenChoose.gd	2026-12-09 11:15:04.701374119 +0700
++++ proj/scripts/scripts/minigame/ListenChoose.gd	2026-12-09 11:16:33.268108979 +0700
+@@ -20,7 +20,16 @@
+ 	sp.pressed.connect(_replay)
+ 	UI.button(layer, "Ulangi", Color("2f9bff"), 240, 510, 240, 68, 30).pressed.connect(_replay)
+ 	make_choice_buttons(it, 740, 200)
+-	get_tree().create_timer(0.5).timeout.connect(_replay)
++	var tw := create_tween()
++	tw.tween_interval(0.5)
++	tw.tween_callback(_intro)
++
++## Soal pertama: MG01 dulu, lalu kalimat soal. Soal berikutnya langsung kalimat soal.
++func _intro() -> void:
++	if idx == 0:
++		VoiceManager.play_sequence(["MG01"], _replay)
++	else:
++		_replay()
+ 
+ func _replay() -> void:
+ 	if idx < items.size():
+diff -ru scratch/orig_scripts/minigame/MatchWord.gd proj/scripts/scripts/minigame/MatchWord.gd
+--- scratch/orig_scripts/minigame/MatchWord.gd	2026-12-09 11:15:04.701552049 +0700
++++ proj/scripts/scripts/minigame/MatchWord.gd	2026-12-09 11:16:50.159809069 +0700
+@@ -29,6 +29,9 @@
+ 	_cards.clear()
+ 	_words.clear()
+ 	UI.label(layer, "Pasangkan gambar dengan kata yang tepat!", 240, 96, 800, 50, 30, Color("3b2a6b"))
++	var tw := create_tween()   # papan pertama: MG03; papan berikutnya: MG06
++	tw.tween_interval(0.4)
++	tw.tween_callback(VoiceManager.narrate.bind(["MG03"] if idx == 0 else ["MG06"]))
+ 	var order: Array = board.duplicate()
+ 	order.shuffle()
+ 	for i in order.size():
+@@ -90,6 +93,8 @@
+ 		layer.add_child(ln)
+ 		_matched += 1
+ 		feedback("Cocok!", true)
++		if _matched == 3:
++			VoiceManager.narrate(["MG07"])   # tinggal satu pasangan lagi
+ 		if _matched >= 4:
+ 			round_correct("Semua pasangan benar. Hebat!")
+ 	else:
+diff -ru scratch/orig_scripts/minigame/MiniGameBase.gd proj/scripts/scripts/minigame/MiniGameBase.gd
+--- scratch/orig_scripts/minigame/MiniGameBase.gd	2026-12-09 11:15:04.701653168 +0700
++++ proj/scripts/scripts/minigame/MiniGameBase.gd	2026-12-09 11:16:33.267835372 +0700
+@@ -11,6 +11,7 @@
+ var first_try := 0
+ var _tries := 0
+ var _fb: Label
++signal _idle_gate
+ 
+ func _ready() -> void:
+ 	UI.bg_node(self, "taman", 0.3)
+@@ -47,14 +48,19 @@
+ 	_fb.text = text
+ 
+ ## Dipanggil subclass saat jawaban/soal benar. Mengembalikan setelah jeda singkat.
+-func round_correct(praise: String = "Hebat!") -> void:
++func round_correct(praise: String = "Hebat!", after_voice: String = "") -> void:
+ 	locked = true
+ 	if _tries == 0:
+ 		first_try += 1
+ 	AudioManager.sfx("correct")
+ 	feedback(praise, true)
+-	AudioManager.speak(praise)
++	VoiceManager.narrate(["G05"], praise, after_voice)   # G05; teks pujian lama dipakai bila VO belum ada
+ 	await get_tree().create_timer(1.5).timeout
++	if not is_inside_tree():
++		return
++	if VoiceManager.is_busy():   # tunggu narator selesai agar soal berikutnya tidak memotong
++		VoiceManager.run_when_idle(func() -> void: _idle_gate.emit())
++		await _idle_gate
+ 	idx += 1
+ 	if idx >= items.size():
+ 		finish()
+@@ -65,7 +71,7 @@
+ 	_tries += 1
+ 	AudioManager.sfx("wrong")
+ 	feedback(msg, false)
+-	AudioManager.speak(msg)
++	VoiceManager.narrate(["G06"], msg, "")
+ 
+ func finish() -> void:
+ 	UI.clear(layer)
+@@ -87,7 +93,7 @@
+ 	UI.label(layer, msg, 320, 410, 640, 60, 30, Color("c77700"))
+ 	UI.button(layer, "Main Lagi", Color("3ec46d"), 340, 500, 280, 80, 34).pressed.connect(SceneManager.go.bind(game_id))
+ 	UI.button(layer, "Menu", Color("2f9bff"), 660, 500, 280, 80, 34).pressed.connect(SceneManager.go.bind("minigame_menu"))
+-	AudioManager.speak("Hebat sekali! " + msg)
++	VoiceManager.narrate(["G08", "R02"] if bonus else ["G08"], "Hebat sekali! " + msg, "")
+ 
+ func make_choice_buttons(it: Dictionary, x: float, y: float) -> Array:
+ 	var opts := GameData.choices(it["a"])
+diff -ru scratch/orig_scripts/mission/LevelSelection.gd proj/scripts/scripts/mission/LevelSelection.gd
+--- scratch/orig_scripts/mission/LevelSelection.gd	2026-12-09 11:15:04.701867369 +0700
++++ proj/scripts/scripts/mission/LevelSelection.gd	2026-12-09 11:16:12.406845402 +0700
+@@ -34,6 +34,9 @@
+ 		if not (done):
+ 			st_icon.modulate = Color(0.45, 0.45, 0.55, 0.45)
+ 		UI.label(self, L["missions"][i]["t"], 200 + i * 220 - 30, ys[i] + 178, 170, 40, 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)
++	var tw := create_tween()
++	tw.tween_interval(0.4)
++	tw.tween_callback(VoiceManager.play_level_intro.bind(lv))   # LEVEL1..LEVEL4, tidak diulang saat kembali dari misi
+ 	if lv > 1:
+ 		UI.button(self, "<", Color("8e6bff"), 16, 300, 70, 90, 46).pressed.connect(_switch.bind(-1))
+ 	if lv < 4:
+diff -ru scratch/orig_scripts/mission/MissionGameplay.gd proj/scripts/scripts/mission/MissionGameplay.gd
+--- scratch/orig_scripts/mission/MissionGameplay.gd	2026-12-09 11:15:04.702105092 +0700
++++ proj/scripts/scripts/mission/MissionGameplay.gd	2026-12-09 11:16:00.082740959 +0700
+@@ -3,6 +3,9 @@
+ const Data := preload("res://scripts/mission/MissionData.gd")
+ const KINDS := {"c": "ChoiceStep", "d": "DragStep", "s": "SentenceStep", "t": "DialogStep", "f": "FindStep"}
+ const NAMES := ["Pilih Tindakan", "Seret Benda", "Puzzle Benda", "Lengkapi Percakapan", "Tantangan Akhir"]
++## VO petunjuk per jenis langkah: pilih tindakan, seret benda, puzzle benda (susun kalimat),
++## lengkapi percakapan, cari benda. Misi 5 (Tantangan Akhir) diawali M05.
++const STEP_VO := {"c": ["G02", "M01"], "d": ["M02"], "s": ["M03"], "t": ["M04"], "f": ["MG02"]}
+ 
+ var lv := 1
+ var mi := 1
+@@ -15,6 +18,7 @@
+ var _box: Control
+ var _bubble: Control
+ var _text := ""
++var _wrong := 0
+ 
+ func _ready() -> void:
+ 	lv = GameManager.cur_level
+@@ -32,7 +36,7 @@
+ 	UI.bob(_hero)
+ 	if m.has("o"):
+ 		UI.bob(UI.character(self, m["o"], 300, 710, 360))
+-	UI.button(self, "Dengar", Color("2f9bff"), 24, 135, 190, 64, 28).pressed.connect(func() -> void: AudioManager.speak(_text))
++	UI.button(self, "Dengar", Color("2f9bff"), 24, 135, 190, 64, 28).pressed.connect(_help)
+ 	UI.button(self, "Ulang", Color("ff7a45"), 24, 210, 190, 64, 28).pressed.connect(_reset)
+ 	UI.panel(self, Color(1, 0.99, 0.95, 0.9), 385, 250, 875, 458, 44, Color("ffffff"), 8)
+ 	_box = Control.new()
+@@ -42,6 +46,7 @@
+ 	_start()
+ 
+ func _start() -> void:
++	_wrong = 0
+ 	if step:
+ 		step.queue_free()
+ 	step = load("res://scripts/mission/steps/%s.gd" % KINDS[steps[index][0]]).new()
+@@ -54,25 +59,48 @@
+ 	step.done.connect(_advance)
+ 	_box.add_child(step)
+ 
+-func _say(text: String, id: String = "") -> void:
++func _show_bubble(text: String) -> void:
+ 	_text = text
+ 	if _bubble:
+ 		_bubble.queue_free()
+ 	_bubble = UI.speech_bubble(self, text, 385, 125, 875, 105, 31, "left", Color.WHITE, Color("ffb627")).get_parent()
+ 	UI.pop_in(_bubble)
++
++## Petunjuk awal langkah (dari Step): VO petunjuk sesuai jenis aktivitas, lalu teks cerita.
++func _say(text: String, id: String = "") -> void:
++	_show_bubble(text)
++	if id == "-":
++		return
+ 	if id == "" and index == 0:
+ 		id = "misi_%d_%d" % [lv, mi]
+-	AudioManager.speak(text, id)
++	_narrate_instruction(text, id)
++
++## VO petunjuk untuk langkah yang sedang berjalan. Percakapan (t) tidak membacakan teks
++## pembukanya agar baris dialog pertama tidak memotong petunjuk.
++func _narrate_instruction(text: String, key: String, with_intro: bool = true) -> void:
++	var kind: String = steps[index][0]
++	var ids: Array = (STEP_VO.get(kind, []) as Array).duplicate()
++	if with_intro and mi == 5 and index == 0:
++		ids.push_front("M05")
++	var after := "" if kind == "t" else text
++	VoiceManager.narrate(ids, text, after, key)
++
++## Tombol "Dengar": pemain meminta bantuan, petunjuk boleh diulang.
++func _help() -> void:
++	_narrate_instruction(_text, "", false)
+ 
+ func _good(text: String) -> void:
+ 	AudioManager.sfx("correct")
+ 	UI.jump(_hero)
+-	_say(text, "-")
++	_show_bubble(text)
++	VoiceManager.narrate(["G05"], text, text, "-")
+ 
+ func _bad(text: String) -> void:
+ 	AudioManager.sfx("wrong")
+ 	UI.sad(_hero)
+-	_say(text, "-")
++	_show_bubble(text)
++	_wrong += 1
++	VoiceManager.narrate(["G06"] if _wrong < 3 else ["G06", "G10"], text, text, "-")
+ 
+ func _advance() -> void:
+ 	index += 1
+@@ -91,6 +119,10 @@
+ 	UI.pop_in(p)
+ 	UI.confetti(self, 40)
+ 	AudioManager.sfx("level_complete" if mi == 5 else "star")
++	var reward_ids := ["R01", "R02"] if got > 0 else ["R01"]
++	var tw := create_tween()
++	tw.tween_interval(0.7)
++	tw.tween_callback(VoiceManager.play_sequence.bind(reward_ids))
+ 	UI.label(p, "Misi Berhasil!", 0, 20, 600, 70, 48, Color("ff8a00"))
+ 	for i in maxi(got, 1):
+ 		var s := UI.icon(p, Assets.icon("star"), 300 - maxi(got, 1) * 55 + i * 110, 105, 100, 100)
+diff -ru scratch/orig_scripts/mission/MissionMap.gd proj/scripts/scripts/mission/MissionMap.gd
+--- scratch/orig_scripts/mission/MissionMap.gd	2026-12-09 11:15:04.702205438 +0700
++++ proj/scripts/scripts/mission/MissionMap.gd	2026-12-09 11:16:12.406661530 +0700
+@@ -17,6 +17,10 @@
+ 	for i in 4:
+ 		_card(i)
+ 	UI.label(self, "Misi selesai: %d/20" % GameManager.missions_done(), 440, 655, 400, 44, 28, Color("4b2e83"))
++	VoiceManager.reset_level_intro()   # masuk lagi ke level dari peta -> VO pembuka level boleh diputar
++	var tw := create_tween()
++	tw.tween_interval(0.4)
++	tw.tween_callback(VoiceManager.narrate_once.bind("map_intro", ["G03" if GameManager.missions_done() == 0 else "G07"]))
+ 
+ func _card(i: int) -> void:
+ 	var lv := i + 1
+diff -ru scratch/orig_scripts/mission/steps/DialogStep.gd proj/scripts/scripts/mission/steps/DialogStep.gd
+--- scratch/orig_scripts/mission/steps/DialogStep.gd	2026-12-09 11:15:04.702863932 +0700
++++ proj/scripts/scripts/mission/steps/DialogStep.gd	2026-12-09 11:16:00.083221566 +0700
+@@ -13,7 +13,7 @@
+ 	_y = 14
+ 	_next = skin(UI.button(self, "Dengar ▶", Color("2f9bff"), 320, 366, 240, 78, 30), Color("2f9bff"))
+ 	_next.pressed.connect(_advance)
+-	_advance()
++	VoiceManager.run_when_idle(_advance)   # tunggu VO petunjuk (M04) selesai sebelum baris pertama
+ 
+ func _advance() -> void:
+ 	if _i >= _lines.size():
+diff -ru scratch/orig_scripts/mission/steps/Step.gd proj/scripts/scripts/mission/steps/Step.gd
+--- scratch/orig_scripts/mission/steps/Step.gd	2026-12-09 11:15:04.703273365 +0700
++++ proj/scripts/scripts/mission/steps/Step.gd	2026-12-09 11:16:00.083023529 +0700
+@@ -18,7 +18,8 @@
+ 	good.emit(text)
+ 	var t := create_tween()
+ 	t.tween_interval(2.2)
+-	t.tween_callback(done.emit)
++	# Bila narator (VO) masih berbicara, tunggu selesai dulu agar pujian tidak terpotong.
++	t.tween_callback(VoiceManager.run_when_idle.bind(func() -> void: done.emit()))
+ 
+ ## Gaya tombol seragam: putih/warna dengan alas tebal seperti permen.
+ func skin(b: Button, color: Color, border: Color = Color(0, 0, 0, 0)) -> Button:
+diff -ru scratch/orig_scripts/reward/RewardScreen.gd proj/scripts/scripts/reward/RewardScreen.gd
+--- scratch/orig_scripts/reward/RewardScreen.gd	2026-12-09 11:15:04.703535872 +0700
++++ proj/scripts/scripts/reward/RewardScreen.gd	2026-12-09 11:16:33.268379758 +0700
+@@ -36,8 +36,10 @@
+ 	UI.button(self, "Lanjut", Color("ff6b00"), 350, 612, 270, 74, 36).pressed.connect(_next.bind(lv, last))
+ 	UI.button(self, "Kembali ke Peta", Color("2f9bff"), 650, 612, 300, 74, 32).pressed.connect(_to_map)
+ 	AudioManager.sfx("level_complete")
+-	get_tree().create_timer(0.8).timeout.connect(func() -> void:
+-		AudioManager.speak("Level selesai! Kamu mendapat %s!" % L["badge_name"]))
++	var tw := create_tween()
++	tw.tween_interval(0.8)
++	# R03 (semua misi level selesai), lalu nama lencana. Tanpa VO: kalimat lama.
++	tw.tween_callback(VoiceManager.narrate.bind(["R03"], "Level selesai! Kamu mendapat %s!" % L["badge_name"], "Kamu mendapat %s!" % L["badge_name"]))
+ 
+ func _next(lv: int, ending: bool) -> void:
+ 	GameManager.pending_reward = 0
