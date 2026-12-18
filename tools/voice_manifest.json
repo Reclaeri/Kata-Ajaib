@@ -1,0 +1,275 @@
+{
+  "narrator": "Satu suara narator perempuan dewasa, hangat, ceria, Bahasa Indonesia, tempo sedang.",
+  "items": [
+    {
+      "id": "G01",
+      "folder": "Global",
+      "text": "Yuk, kita mulai petualangannya!"
+    },
+    {
+      "id": "G02",
+      "folder": "Global",
+      "text": "Perhatikan situasinya baik-baik, ya!"
+    },
+    {
+      "id": "G03",
+      "folder": "Global",
+      "text": "Ayo, lakukan tugasmu!"
+    },
+    {
+      "id": "G04",
+      "folder": "Global",
+      "text": "Pilih jawaban yang paling tepat!"
+    },
+    {
+      "id": "G05",
+      "folder": "Global",
+      "text": "Hebat! Kamu berhasil!"
+    },
+    {
+      "id": "G06",
+      "folder": "Global",
+      "text": "Tidak apa-apa, ayo coba lagi!"
+    },
+    {
+      "id": "G07",
+      "folder": "Global",
+      "text": "Ayo, kita lanjutkan!"
+    },
+    {
+      "id": "G08",
+      "folder": "Global",
+      "text": "Wah, pekerjaan yang bagus!"
+    },
+    {
+      "id": "G09",
+      "folder": "Global",
+      "text": "Sekarang, coba perhatikan baik-baik!"
+    },
+    {
+      "id": "G10",
+      "folder": "Global",
+      "text": "Kamu pasti bisa!"
+    },
+    {
+      "id": "M01",
+      "folder": "Mission",
+      "text": "Amati kejadian ini, lalu pilih tindakan yang tepat!"
+    },
+    {
+      "id": "M02",
+      "folder": "Mission",
+      "text": "Ayo, seret benda ke tempat yang sesuai!"
+    },
+    {
+      "id": "M03",
+      "folder": "Mission",
+      "text": "Bantu susun benda-benda ini dengan benar!"
+    },
+    {
+      "id": "M04",
+      "folder": "Mission",
+      "text": "Lengkapi percakapan ini dengan kata yang tepat!"
+    },
+    {
+      "id": "M05",
+      "folder": "Mission",
+      "text": "Sekarang, waktunya menyelesaikan tantangan terakhir!"
+    },
+    {
+      "id": "MG01",
+      "folder": "MiniGame",
+      "text": "Dengarkan petunjuknya baik-baik, ya!"
+    },
+    {
+      "id": "MG02",
+      "folder": "MiniGame",
+      "text": "Cari benda yang sesuai dengan petunjuk!"
+    },
+    {
+      "id": "MG03",
+      "folder": "MiniGame",
+      "text": "Ayo, cocokkan pasangan yang benar!"
+    },
+    {
+      "id": "MG04",
+      "folder": "MiniGame",
+      "text": "Susun gambar sesuai urutannya!"
+    },
+    {
+      "id": "MG05",
+      "folder": "MiniGame",
+      "text": "Pilih gambar yang menunjukkan tindakan baik!"
+    },
+    {
+      "id": "MG06",
+      "folder": "MiniGame",
+      "text": "Ayo, selesaikan semuanya sebelum lanjut!"
+    },
+    {
+      "id": "MG07",
+      "folder": "MiniGame",
+      "text": "Bagus! Tinggal sedikit lagi!"
+    },
+    {
+      "id": "L01",
+      "folder": "Learning",
+      "text": "Hari ini, kita akan belajar kata sopan!"
+    },
+    {
+      "id": "L02",
+      "folder": "Learning",
+      "text": "Perhatikan contoh penggunaannya, ya!"
+    },
+    {
+      "id": "L03",
+      "folder": "Learning",
+      "text": "Kata ini bisa kita gunakan dalam kehidupan sehari-hari."
+    },
+    {
+      "id": "L04",
+      "folder": "Learning",
+      "text": "Yuk, coba ucapkan bersama!"
+    },
+    {
+      "id": "L05",
+      "folder": "Learning",
+      "text": "Sekarang, pilih situasi yang tepat untuk menggunakan kata ini!"
+    },
+    {
+      "id": "WORD_MAAF",
+      "folder": "Learning",
+      "text": "Kata Maaf digunakan ketika kita melakukan kesalahan atau menyakiti perasaan orang lain."
+    },
+    {
+      "id": "WORD_PERMISI",
+      "folder": "Learning",
+      "text": "Kata Permisi digunakan ketika kita ingin lewat atau mengganggu aktivitas orang lain."
+    },
+    {
+      "id": "WORD_TERIMA_KASIH",
+      "folder": "Learning",
+      "text": "Kata Terima Kasih kita ucapkan ketika menerima bantuan atau kebaikan."
+    },
+    {
+      "id": "WORD_TOLONG",
+      "folder": "Learning",
+      "text": "Kata Tolong digunakan saat kita membutuhkan bantuan orang lain."
+    },
+    {
+      "id": "LEVEL1",
+      "folder": "Level",
+      "text": "Selamat datang di Sekolah Ceria! Yuk, belajar menggunakan kata Tolong!"
+    },
+    {
+      "id": "LEVEL2",
+      "folder": "Level",
+      "text": "Sekarang kita berada di Taman Persahabatan! Ayo, belajar mengucapkan Terima Kasih!"
+    },
+    {
+      "id": "LEVEL3",
+      "folder": "Level",
+      "text": "Selamat datang di Rumah Bahagia! Kali ini kita akan belajar menggunakan kata Maaf!"
+    },
+    {
+      "id": "LEVEL4",
+      "folder": "Level",
+      "text": "Wah, kita sudah sampai di Kota Sopan! Yuk, belajar menggunakan kata Permisi!"
+    },
+    {
+      "id": "R01",
+      "folder": "Reward",
+      "text": "Selamat! Kamu berhasil menyelesaikan misi!"
+    },
+    {
+      "id": "R02",
+      "folder": "Reward",
+      "text": "Yeay! Kamu mendapatkan satu bintang!"
+    },
+    {
+      "id": "R03",
+      "folder": "Reward",
+      "text": "Luar biasa! Semua misi di level ini selesai!"
+    },
+    {
+      "id": "R04",
+      "folder": "Reward",
+      "text": "Terus gunakan kata-kata sopan dalam kehidupan sehari-hari, ya!"
+    },
+    {
+      "id": "M06",
+      "folder": "Mission",
+      "text": "Ketuk balon dengan jawaban yang paling tepat!"
+    },
+    {
+      "id": "M11",
+      "folder": "Mission",
+      "text": "Gerakkan senter untuk mencari bendanya!"
+    },
+    {
+      "id": "M12",
+      "folder": "Mission",
+      "text": "Susun kata-kata ini menjadi kalimat yang benar!"
+    },
+    {
+      "id": "MG08",
+      "folder": "MiniGame",
+      "text": "Geser keranjang untuk menangkap kata yang sopan!"
+    },
+    {
+      "id": "MG09",
+      "folder": "MiniGame",
+      "text": "Awas! Jangan tangkap kata yang kurang sopan!"
+    },
+    {
+      "id": "MG10",
+      "folder": "MiniGame",
+      "text": "Ups, itu kata yang kurang sopan!"
+    },
+    {
+      "id": "MG11",
+      "folder": "MiniGame",
+      "text": "Hebat! Kamu menangkap banyak kata ajaib!"
+    },
+    {
+      "id": "MG12",
+      "folder": "MiniGame",
+      "text": "Buka dua kartu, lalu cari pasangan yang sama!"
+    },
+    {
+      "id": "MG13",
+      "folder": "MiniGame",
+      "text": "Wah, kamu menemukan pasangannya!"
+    },
+    {
+      "id": "MG14",
+      "folder": "MiniGame",
+      "text": "Hmm, belum sama. Ingat-ingat letaknya, ya!"
+    },
+    {
+      "id": "MG15",
+      "folder": "MiniGame",
+      "text": "Hebat! Sekarang kartunya lebih banyak!"
+    },
+    {
+      "id": "SAY_MAAF",
+      "folder": "Learning",
+      "text": "Maaf!"
+    },
+    {
+      "id": "SAY_TOLONG",
+      "folder": "Learning",
+      "text": "Tolong!"
+    },
+    {
+      "id": "SAY_TERIMA_KASIH",
+      "folder": "Learning",
+      "text": "Terima kasih!"
+    },
+    {
+      "id": "SAY_PERMISI",
+      "folder": "Learning",
+      "text": "Permisi!"
+    }
+  ]
+}
